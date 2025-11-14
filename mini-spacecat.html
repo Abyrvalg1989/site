@@ -1,0 +1,58 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'>
+<link rel='stylesheet' href='style.css'><title>SpaceCat Runner</title>
+<style>
+canvas{background:#000;margin-top:140px;display:block;margin-left:auto;margin-right:auto;border:2px solid #0ff;box-shadow:0 0 20px #0ff;}
+</style>
+</head>
+<body><div class='bg-gradient'></div>
+<h1 style='text-align:center;margin-top:80px;'>SpaceCat Runner</h1>
+<canvas id='game' width='600' height='300'></canvas>
+<script>
+
+const c=document.getElementById('game'),x=c.getContext('2d');
+let catY=150,vy=0,score=0;
+let obstacles=[{x:600,y:250,w:30,h:30}];
+let gameOver=false;
+
+function loop(){
+ if(gameOver) return;
+ x.clearRect(0,0,600,300);
+
+ // gravity slower
+ vy+=0.4; 
+ catY+=vy;
+ if(catY>250){catY=250;vy=0;}
+
+ // player
+ x.fillStyle='#0ff';
+ x.fillRect(50,catY,30,30);
+
+ // obstacles
+ for(let o of obstacles){
+    o.x -= 3; // slower
+    x.fillStyle='#f00';
+    x.fillRect(o.x,o.y,o.w,o.h);
+    if(o.x < -30){
+        o.x = 600;
+        score++;
+    }
+    // collision
+    if(50 < o.x+o.w && 50+30 > o.x && catY < o.y+o.h && catY+30 > o.y){
+        gameOver = true;
+        setTimeout(()=>alert("Game Over! Score: "+score),50);
+    }
+ }
+
+ x.fillStyle='#fff';
+ x.fillText("Score: "+score,10,20);
+
+ requestAnimationFrame(loop);
+}
+
+c.onclick=()=>{ if(catY>=250) vy=-10; };
+
+loop();
+
+</script>
+<a style='display:block;text-align:center;margin-top:40px;' href='minigames.html'>← Back</a>
+</body></html>
